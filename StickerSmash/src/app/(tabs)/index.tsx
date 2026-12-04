@@ -1,14 +1,23 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, FlatList, Text, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'expo-image';
 
 import Button from '../../../components/Button';
 import ImageViewer from '../../../components/ImageViewer';
+import IconButton from '../../../components/IconButton';
+import CircleButton from '../../../components/CircleButton';
+import EmojiPicker from '../../../components/EmojiPicker';
 
 const PlaceholderImage = require('../../../assets/images/background-image.png');
 
+const emojis = ['😀', '😂', '😍', '🥳', '😎', '😭', '🤔', '🔥', '👻', '🎉'];
+
 export default function Index() {
   const [selectedImage, setSelectedImage] = useState<string | undefined>(undefined);
+  const [showAppOptions, setShowAppOptions] = useState<boolean>(false);
+  const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
+  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -19,20 +28,75 @@ export default function Index() {
 
     if (!result.canceled) {
       setSelectedImage(result.assets[0].uri);
+      setShowAppOptions(true);
     } else {
       alert('You did not select any image.');
     }
+  };
+
+  const onReset = () => {
+    setShowAppOptions(false);
+    setSelectedImage(undefined);
+    setSelectedEmoji(null);
+  };
+
+  const onAddSticker = () => {
+    setIsModalVisible(true);
+  };
+
+  const onModalClose = () => {
+    setIsModalVisible(false);
+  };
+
+  const onSaveImageAsync = async () => {
+    alert('Функция сохранения будет в главе 7!');
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
         <ImageViewer imgSource={PlaceholderImage} selectedImage={selectedImage} />
+        {selectedEmoji && (
+          <Text style={styles.emoji}>{selectedEmoji}</Text>
+        )}
       </View>
+
       <View style={styles.footerContainer}>
-        <Button theme="primary" label="Choose a photo" onPress={pickImageAsync} />
-        <Button label="Use this photo" />
+        {showAppOptions ? (
+          <View style={styles.optionsContainer}>
+            <View style={styles.optionsRow}>
+              <IconButton icon="refresh" label="Reset" onPress={onReset} />
+              <CircleButton onPress={onAddSticker} />
+              <IconButton icon="save-alt" label="Save" onPress={onSaveImageAsync} />
+            </View>
+          </View>
+        ) : (
+          <>
+            <Button theme="primary" label="Choose a photo" onPress={pickImageAsync} />
+            <Button label="Use this photo" onPress={() => setShowAppOptions(true)} />
+          </>
+        )}
       </View>
+
+      <EmojiPicker isVisible={isModalVisible} onClose={onModalClose}>
+        <FlatList
+          data={emojis}
+          renderItem={({ item }) => (
+            <Text
+              style={styles.emojiItem}
+              onPress={() => {
+                setSelectedEmoji(item);
+                setIsModalVisible(false);
+              }}
+            >
+              {item}
+            </Text>
+          )}
+          keyExtractor={(item) => item}
+          numColumns={5}
+          contentContainerStyle={styles.emojiList}
+        />
+      </EmojiPicker>
     </View>
   );
 }
@@ -45,9 +109,32 @@ const styles = StyleSheet.create({
   },
   imageContainer: {
     flex: 1,
+    paddingTop: 68,
   },
   footerContainer: {
     flex: 1 / 3,
     alignItems: 'center',
+  },
+  optionsContainer: {
+    position: 'absolute',
+    bottom: 40,
+  },
+  optionsRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  emoji: {
+    fontSize: 80,
+    position: 'absolute',
+    top: 150,
+    alignSelf: 'center',
+  },
+  emojiList: {
+    padding: 20,
+    alignItems: 'center',
+  },
+  emojiItem: {
+    fontSize: 40,
+    padding: 10,
   },
 });
