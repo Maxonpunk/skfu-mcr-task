@@ -1,8 +1,9 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { View, StyleSheet, FlatList, Text } from 'react-native';
-import { captureRef } from 'react-native-view-shot';
 import * as MediaLibrary from 'expo-media-library';
+import { Asset } from 'expo-media-library';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
 
 import Button from '../../../components/Button';
 import CircleButton from '../../../components/CircleButton';
@@ -22,7 +23,9 @@ export default function Index() {
   const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
 
   const imageRef = useRef<ComponentRef<typeof View>>(null);
-  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions({
+    granularPermissions: ['photo'],
+  });
 
   useEffect(() => {
     if (permissionResponse && permissionResponse.status !== 'granted') {
@@ -65,9 +68,9 @@ export default function Index() {
         height: 440,
         quality: 1,
       });
-
-      await MediaLibrary.saveToLibraryAsync(localUri);
-      
+  
+      await Asset.create(localUri);
+  
       if (localUri) {
         alert('Saved!');
       }
