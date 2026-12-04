@@ -1,6 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { View, StyleSheet, FlatList, Text } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
+import * as MediaLibrary from 'expo-media-library';
 
 import Button from '../../../components/Button';
 import CircleButton from '../../../components/CircleButton';
@@ -18,6 +20,15 @@ export default function Index() {
   const [showAppOptions, setShowAppOptions] = useState<boolean>(false);
   const [isModalVisible, setIsModalVisible] = useState<boolean>(false);
   const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
+
+  const imageRef = useRef<ComponentRef<typeof View>>(null);
+  const [permissionResponse, requestPermission] = MediaLibrary.usePermissions();
+
+  useEffect(() => {
+    if (permissionResponse && permissionResponse.status !== 'granted') {
+      requestPermission();
+    }
+  }, [permissionResponse, requestPermission]);
 
   const pickImageAsync = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -49,18 +60,33 @@ export default function Index() {
   };
 
   const onSaveImageAsync = async () => {
-    alert('Функция сохранения будет в главе 7!');
+    try {
+      const localUri = await captureRef(imageRef, {
+        height: 440,
+        quality: 1,
+      });
+
+      await MediaLibrary.saveToLibraryAsync(localUri);
+      
+      if (localUri) {
+        alert('Saved!');
+      }
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.imageContainer}>
-        <ImageViewer imgSource={PlaceholderImage} selectedImage={selectedImage} />
-        {selectedEmoji && (
-          <View style={styles.stickerContainer}>
-            <EmojiSticker emoji={selectedEmoji} />
-          </View>
-        )}
+        <View ref={imageRef} collapsable={false} style={styles.imageWrapper}>
+          <ImageViewer imgSource={PlaceholderImage} selectedImage={selectedImage} />
+          {selectedEmoji && (
+            <View style={styles.stickerContainer}>
+              <EmojiSticker emoji={selectedEmoji} />
+            </View>
+          )}
+        </View>
       </View>
 
       <View style={styles.footerContainer}>
@@ -113,6 +139,9 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 68,
   },
+  imageWrapper: {
+    flex: 1,
+  },
   footerContainer: {
     flex: 1 / 3,
     alignItems: 'center',
@@ -125,12 +154,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
   },
-  emoji: {
-    fontSize: 80,
-    position: 'absolute',
-    top: 150,
-    alignSelf: 'center',
-  },
   emojiList: {
     padding: 20,
     alignItems: 'center',
@@ -141,7 +164,7 @@ const styles = StyleSheet.create({
   },
   stickerContainer: {
     position: 'absolute',
-    top: 150, 
+    top: 150,
     alignSelf: 'center',
   },
 });
