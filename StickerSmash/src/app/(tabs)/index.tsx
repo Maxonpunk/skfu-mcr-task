@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { StyleSheet, View, FlatList, Text, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import { Image } from 'expo-image';
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import Button from '../../../components/Button';
-import ImageViewer from '../../../components/ImageViewer';
-import IconButton from '../../../components/IconButton';
 import CircleButton from '../../../components/CircleButton';
 import EmojiPicker from '../../../components/EmojiPicker';
+import EmojiSticker from '../../../components/EmojiSticker';
+import IconButton from '../../../components/IconButton';
+import ImageViewer from '../../../components/ImageViewer';
 
 const PlaceholderImage = require('../../../assets/images/background-image.png');
 
@@ -57,7 +57,9 @@ export default function Index() {
       <View style={styles.imageContainer}>
         <ImageViewer imgSource={PlaceholderImage} selectedImage={selectedImage} />
         {selectedEmoji && (
-          <Text style={styles.emoji}>{selectedEmoji}</Text>
+          <View style={styles.stickerContainer}>
+            <EmojiSticker emoji={selectedEmoji} />
+          </View>
         )}
       </View>
 
@@ -136,5 +138,10 @@ const styles = StyleSheet.create({
   emojiItem: {
     fontSize: 40,
     padding: 10,
+  },
+  stickerContainer: {
+    position: 'absolute',
+    top: 150, 
+    alignSelf: 'center',
   },
 });
